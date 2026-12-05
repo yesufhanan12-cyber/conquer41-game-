@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONQUER 41</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5d477;font-family:Arial;text-align:center}
+header{padding:28px 10px;background:#17130b;border-bottom:2px solid #c9a33b}
+h1{font-size:32px;letter-spacing:3px;margin:5px}
+.sub{color:#d8c18a}
+main{padding:25px 16px;max-width:500px;margin:auto}
+.panel{background:#171717;border:1px solid #a98229;border-radius:18px;padding:22px;margin:18px 0}
+button{width:100%;padding:16px;margin:8px 0;border:1px solid #f2d276;border-radius:12px;background:#b68b2d;color:#100d06;font-weight:bold;font-size:17px}
+.secondary{background:#252019;color:#f5d477}
+select{padding:12px;background:#222;color:white;border-radius:8px}
+.hidden{display:none}
+.card{display:inline-block;background:white;color:#111;border-radius:9px;padding:15px 10px;margin:4px;font-size:23px;min-width:48px}
+.red{color:#c21c28}
+</style>
+</head>
+<body>
+<header>
+<h1>👑 CONQUER 41</h1>
+<div class="sub">GOLD PREMIUM EDITION</div>
+</header>
+<main>
+<section id="home" class="panel">
+<h2>Welcome to CONQUER 41</h2>
+<p>Play the classic card game with friends</p>
+<button onclick="start()">🎮 PLAY GAME</button>
+<button class="secondary" onclick="alert('Private Room - Online setup pending')">PRIVATE ROOM</button>
+<button class="secondary" onclick="alert('Random Match - Online setup pending')">RANDOM MATCH</button>
+<button class="secondary" onclick="language()">አማርኛ / English</button>
+</section>
+<section id="game" class="panel hidden">
+<h2>Card Table</h2>
+<p id="status">Your turn</p>
+<div id="hand"></div>
+<button onclick="draw()">DRAW CARD</button>
+<button class="secondary" onclick="discard()">DISCARD SELECTED</button>
+<button class="secondary" onclick="back()">HOME</button>
+</section>
+</main>
+<script>
+let deck=[],hand=[],selected=-1,am=false;
+function start(){
+deck=[];
+let suits=['♠','♥','♦','♣'];
+for(let s of suits)for(let n=1;n<=13;n++)deck.push({n,s});
+deck.sort(()=>Math.random()-.5);
+hand=deck.splice(0,14);
+document.getElementById('home').classList.add('hidden');
+document.getElementById('game').classList.remove('hidden');
+render();
+}
+function render(){
+document.getElementById('hand').innerHTML=hand.map((c,i)=>
+`<span class="card ${c.s==='♥'||c.s==='♦'?'red':''}" onclick="select(${i})" style="${selected===i?'border:3px solid #c99b32':''}">${c.n===1?'A':c.n===11?'J':c.n===12?'Q':c.n===13?'K':c.n}${c.s}</span>`
+).join('');
+}
+function select(i){selected=i;render()}
+function draw(){
+if(!deck.length){alert('Deck is empty');return}
+hand.push(deck.pop());selected=-1;render();
+}
+function discard(){
+if(selected<0){alert('Select a card first');return}
+hand.splice(selected,1);selected=-1;render();
+if(!hand.length)alert('You won!');
+}
+function back(){
+document.getElementById('game').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');
+}
+function language(){
+am=!am;
+document.querySelector('#home h2').textContent=am?'ወደ CONQUER 41 እንኳን በደህና መጡ':'Welcome to CONQUER 41';
+}
+</script>
+</body>
+</html>
