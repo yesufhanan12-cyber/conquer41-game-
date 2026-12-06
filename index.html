@@ -223,42 +223,104 @@ function stopRefresh(){
 if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
 }
 
+
 async function refreshRoom(){
-if(!currentRoom)return;
-const {data:room,error}=await db.from("game_rooms")
-.select("id,room_code,host_id,status")
-.eq("room_code",currentRoom).maybeSingle();
-if(error){say(error.message);return}
-if(!room){say("Room not found.");return}
-const {data:players,error:playerError}=await db.from("room_players")
-.select("player_id,player_name")
-.eq("room_id",room.id)
-.order("joined_at");
-if(playerError){say(playerError.message);return}
-document.getElementById("players").innerHTML=(players||[])
-.map(p=>'<div class="player">'+escapeHTML(p.player_name)+'</div>').join("");
-const isHost=room.host_id===currentUser.id;
-document.getElementById("startButton").style.display=isHost?"block":"none";
-document.getElementById("roomStatus").textContent=
-room.status==="playing"?"Game is starting...":
-(players.length<2?"Waiting for another player...": "Players ready: "+players.length+"/5");
-if(room.status==="playing"){
-stopRefresh();show("game");
+  if(!currentRoom)return;
+
+  const tg=window.Telegram?.WebApp;
+  if(!tg?.initData)return;
+
+  try{
+    const response=await fetch(
+      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          initData:tg.initData,
+          action:"get_room",
+          room_code:currentRoom
+        })
+      }
+    );
+
+    const result=await response.json();
+
+    if(!response.ok || !result.ok){
+      say(result.error||"Could not load room");
+      return;
+    }
+
+    const room=result.room;
+    const players=result.players||[];
+
+    document.getElementById("players").innerHTML=players
+      .map(p=>'<div class="player">'+escapeHTML(p.player_name)+'</div>')
+      .join("");
+
+    const isHost=result.is_host===true;
+
+    document.getElementById("startButton").style.display=
+      isHost?"block":"none";
+
+    document.getElementById("roomStatus").textContent=
+      room.status==="playing"?"Game is starting...":
+      (players.length<2?"Waiting for another player...":
+      "Players ready: "+players.length+"/5");
+
+    if(room.status==="playing"){
+      stopRefresh();
+      show("game");
+    }
+
+  }catch(error){
+    say("Connection error: "+error.message);
+  }
 }
+
+async function startGame(){
+  if(!currentRoom)return;
+
+  const tg=window.Telegram?.WebApp;
+  if(!tg?.initData)return;
+
+  say("Starting game...");
+
+  try{
+    const response=await fetch(
+      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          initData:tg.initData,
+          action:"start_game",
+          room_code:currentRoom
+        })
+      }
+    );
+
+    const result=await response.json();
+
+    if(!response.ok || !result.ok){
+      say(result.error||"Could not start game");
+      return;
+    }
+
+    stopRefresh();
+    show("game");
+    say("Game started!");
+
+  }catch(error){
+    say("Connection error: "+error.message);
+  }
 }
+
 
 function escapeHTML(s){
 return String(s).replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
-}
-
-async function startGame(){
-if(!currentRoom)return;
-say("Starting game...");
-const {error}=await db.rpc("start_game",{p_room_code:currentRoom});
-if(error){say(error.message);return}
-stopRefresh();show("game");say("Game started!");
 }
 
 async function leaveRoom(){
