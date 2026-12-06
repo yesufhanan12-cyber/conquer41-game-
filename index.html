@@ -129,32 +129,87 @@ currentUser=null;currentRoom=null;
 stopRefresh();show("auth");say("Logged out.");
 }
 
+
 async function createRoom(){
-if(!currentUser){say("Please login first.");return}
-const name=currentUser.user_metadata?.player_name||currentUser.email.split("@")[0];
-say("Creating room...");
-let code=randomCode();
-let result=await db.rpc("create_game_room",{
-p_room_code:code,p_player_name:name
-});
-if(result.error){say(result.error.message);return}
-currentRoom=code;
-await openRoom();
+  if(!currentUser){say("Please login first.");return}
+
+  const tg=window.Telegram?.WebApp;
+  if(!tg?.initData){say("Telegram login data missing.");return}
+
+  say("Creating room...");
+
+  try{
+    const response=await fetch(
+      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          initData:tg.initData,
+          action:"create_room"
+        })
+      }
+    );
+
+    const result=await response.json();
+
+    if(!response.ok || !result.ok){
+      say(result.error||"Could not create room");
+      return;
+    }
+
+    currentRoom=result.room_code;
+    await openRoom();
+
+  }catch(error){
+    say("Connection error: "+error.message);
+  }
 }
 
 async function joinRoom(){
-if(!currentUser){say("Please login first.");return}
-const code=document.getElementById("joinCode").value.trim().toUpperCase();
-if(!/^[A-Z0-9]{6}$/.test(code)){say("Enter a valid 6-character code.");return}
-const name=currentUser.user_metadata?.player_name||currentUser.email.split("@")[0];
-say("Joining room...");
-const {error}=await db.rpc("join_game_room",{
-p_room_code:code,p_player_name:name
-});
-if(error){say(error.message);return}
-currentRoom=code;
-await openRoom();
+  if(!currentUser){say("Please login first.");return}
+
+  const tg=window.Telegram?.WebApp;
+  if(!tg?.initData){say("Telegram login data missing.");return}
+
+  const code=document.getElementById("joinCode").value.trim().toUpperCase();
+
+  if(!/^[A-Z0-9]{6}$/.test(code)){
+    say("Enter a valid 6-character code.");
+    return;
+  }
+
+  say("Joining room...");
+
+  try{
+    const response=await fetch(
+      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          initData:tg.initData,
+          action:"join_room",
+          room_code:code
+        })
+      }
+    );
+
+    const result=await response.json();
+
+    if(!response.ok || !result.ok){
+      say(result.error||"Could not join room");
+      return;
+    }
+
+    currentRoom=code;
+    await openRoom();
+
+  }catch(error){
+    say("Connection error: "+error.message);
+  }
 }
+
 
 async function openRoom(){
 show("lobby");
