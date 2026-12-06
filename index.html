@@ -237,7 +237,7 @@ async function telegramLogin(){
 
   if(!response.ok || !result.ok){
     show("auth");
-    say("Telegram verification failed.");
+    say("Verification error: " + (result.error || response.status));
     return;
   }
 
