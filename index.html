@@ -60,12 +60,42 @@ button{width:100%;padding:15px;margin:7px 0;border:1px solid #f2d276;border-radi
 <button class="secondary" onclick="leaveRoom()">BACK</button>
 </section>
 
+
 <section id="game" class="panel hidden">
-<h2>🎮 GAME STARTED</h2>
-<p>CONQUER 41</p>
-<p>የካርድ ጨዋታውን በሚቀጥለው ደረጃ እንጨምራለን።</p>
-<button class="secondary" onclick="leaveRoom()">BACK TO HOME</button>
+  <h2>👑 CONQUER 41</h2>
+
+  <div class="game-info">
+    <p>🎮 GAME IN PROGRESS</p>
+    <p id="gameTurn">Waiting for game...</p>
+    <p id="opponentInfo">Players: 0</p>
+  </div>
+
+  <div class="opponents" id="opponents"></div>
+
+  <div class="table-area">
+    <div class="deck-area">
+      <div class="card-pile" id="drawPile">
+        🂠
+        <small>DRAW</small>
+      </div>
+
+      <div class="card-pile" id="discardPile">
+        🂠
+        <small>DISCARD</small>
+      </div>
+    </div>
+  </div>
+
+  <h3>YOUR CARDS</h3>
+  <div id="myHand" class="my-hand"></div>
+
+  <p id="gameMessage">Your turn</p>
+
+  <button class="secondary" onclick="leaveRoom()">
+    BACK TO HOME
+  </button>
 </section>
+
 
 <p id="message"></p>
 </main>
