@@ -138,13 +138,45 @@ input,select{
   <button class="secondary" onclick="leaveRoom()">LEAVE ROOM</button>
 </div>
 
+
 <div id="game" class="panel hidden">
   <h2>👑 CONQUER 41</h2>
-  <p id="gameStatus">Game started.</p>
-  <p class="small">The game interface will connect to the verified game actions next.</p>
-  <button class="secondary" onclick="leaveRoom()">LEAVE GAME</button>
-</div>
 
+  <p id="gameStatus">Game started.</p>
+  <p id="turnTimer">⏱ 90 seconds</p>
+
+  <h3>PLAYERS</h3>
+  <div id="gamePlayers"></div>
+
+  <hr>
+
+  <h3>GAME TABLE</h3>
+  <p>DRAW PILE: <span id="drawCount">0</span></p>
+
+  <p>DISCARD PILE</p>
+  <div id="discardTop">No card</div>
+
+  <button id="drawButton" onclick="drawFromDeck()">
+    DRAW FROM DECK
+  </button>
+
+  <button id="takeDiscardButton"
+    class="secondary"
+    onclick="takeDiscard()">
+    TAKE DISCARD
+  </button>
+
+  <hr>
+
+  <h3>YOUR HAND</h3>
+  <p>YOUR SCORE: <strong id="myScore">0</strong></p>
+  <p id="handMessage">Choose a card to play.</p>
+  <div id="myHand"></div>
+
+  <button class="secondary" onclick="leaveRoom()">
+    LEAVE GAME
+  </button>
+</div>
 <div id="message"></div>
 
 <script>
