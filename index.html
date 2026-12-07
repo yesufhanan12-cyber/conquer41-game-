@@ -415,7 +415,7 @@ stopRefresh();currentRoom=null;show("home");say("");
 }
 
 async function telegramLogin(){
-  document.getElementById("welcome").textContent = "TELEGRAM LOGIN STARTED";
+  document.querySelector("#auth h2").textContent = "TELEGRAM LOGIN STARTED";
   const tg = window.Telegram?.WebApp;
 
   if(!tg || !tg.initData){
