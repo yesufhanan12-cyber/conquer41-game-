@@ -475,11 +475,13 @@ async function refreshGame(){
       top ? top.rank + " " + top.suit : "No card";
 
     document.getElementById("myHand").innerHTML =
-      (game.my_hand || []).map(card =>
-        '<div class="player">' +
-        escapeHTML(card.rank + " " + card.suit) +
-        '</div>'
-      ).join("");
+  (game.my_hand || []).map(card =>
+    '<button type="button" class="player" ' +
+    'onclick="discardSelectedCard(\'' +
+    escapeHTML(card.id) + '\')">' +
+    escapeHTML(card.rank + " " + card.suit) +
+    '</button>'
+  ).join("");
 
     document.getElementById("gamePlayers").innerHTML =
       (game.players || []).map(p =>
