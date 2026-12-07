@@ -426,7 +426,7 @@ async function telegramLogin(){
   tg.ready();
   tg.expand();
 
-  say("Verifying Telegram account...");
+  say("Telegram data: " + (tg.initData ? "RECEIVED" : "MISSING"));
 
   const response = await fetch(
     "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
