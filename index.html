@@ -222,7 +222,7 @@ async function request(action, extra = {}){
   const result = await response.json();
 
   if(!response.ok || !result.ok){
-    throw new Error(result.error || "Request failed.");
+    throw new Error(action + ": " + (result.error || "Request failed."));
   }
 
   return result;
