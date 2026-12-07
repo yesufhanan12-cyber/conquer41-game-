@@ -512,6 +512,41 @@ function startGameRefresh(){
   refreshGame();
   gameRefreshTimer = setInterval(refreshGame, 2500);
 }
+  async function drawFromDeck(){
+  try{
+    await request("draw_card", {
+      room_code: currentRoom,
+      from_discard: false
+    });
+    await refreshGame();
+  }catch(error){
+    say(error.message);
+  }
+}
+
+async function takeDiscard(){
+  try{
+    await request("draw_card", {
+      room_code: currentRoom,
+      from_discard: true
+    });
+    await refreshGame();
+  }catch(error){
+    say(error.message);
+  }
+}
+
+async function discardSelectedCard(cardId){
+  try{
+    await request("discard_card", {
+      room_code: currentRoom,
+      card_id: cardId
+    });
+    await refreshGame();
+  }catch(error){
+    say(error.message);
+  }
+}
 </script>
 
 </body>
