@@ -1,4 +1,4 @@
-
+ፅ
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -406,6 +406,7 @@ const players = result.players || [];
     if(result.status === "playing"){
       stopRefresh();
       show("game");
+      startGameRefresh();
       document.getElementById("gameStatus").textContent =
         "Room " + currentRoom + " is playing.";
     }
