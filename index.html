@@ -183,9 +183,9 @@ async function showQuickMatch(){
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
-          initData:tg.initData,
-          action:"quick_match",
-          max_players:Number(players)
+  initData:tg.initData,
+  action:"login"
+})
         })
       }
     );
