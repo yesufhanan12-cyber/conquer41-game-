@@ -415,8 +415,12 @@ stopRefresh();currentRoom=null;show("home");say("");
 }
 
 async function telegramLogin(){
-  document.querySelector("#auth h2").textContent = "TELEGRAM LOGIN STARTED";
+  const authTitle = document.querySelector("#auth h2");
   const tg = window.Telegram?.WebApp;
+
+  if(authTitle){
+    authTitle.textContent = "CONQUER 41";
+  }
 
   if(!tg || !tg.initData){
     show("auth");
@@ -427,40 +431,48 @@ async function telegramLogin(){
   tg.ready();
   tg.expand();
 
-  say("Telegram data: " + (tg.initData ? "RECEIVED" : "MISSING"));
+  say("Verifying Telegram account...");
 
-  const response = await fetch(
-    "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
-    {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-  initData:tg.initData,
-  action:"login"
-})
+  try {
+    const response = await fetch(
+      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          initData: tg.initData,
+          action: "login"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if(!response.ok || !result.ok){
+      show("auth");
+      say("Login error: " + (result.error || response.status));
+      return;
     }
-  );
 
-  const result = await response.json();
+    currentUser = {
+      id: String(result.user.id),
+      user_metadata: {
+        player_name: result.user.first_name
+      }
+    };
 
-  if(!response.ok || !result.ok){
+    document.getElementById("welcome").textContent =
+      "Welcome, " + result.user.first_name;
+
+    show("home");
+    say("");
+
+  } catch(error) {
     show("auth");
-    say("Verification error: " + (result.error || response.status));
-    return;
+    say("Connection error: " + error.message);
   }
-
-  currentUser = {
-    id:String(result.user.id),
-    user_metadata:{
-      player_name:result.user.first_name
-    }
-  };
-
-  document.getElementById("welcome").textContent =
-    "Welcome, " + result.user.first_name;
-
-  show("home");
-  say("");
 }
 
 telegramLogin();
