@@ -352,7 +352,6 @@ async function refreshRoom(){
       room_code:currentRoom
     });
 
-    const room = result.room;
     const players = result.players || [];
 
     document.getElementById("players").innerHTML =
@@ -363,14 +362,15 @@ async function refreshRoom(){
       ).join("");
 
     document.getElementById("startButton").style.display =
-      result.is_host === true ? "block" : "none";
+      result.host_id === currentUser.id ? "block" : "none";
 
     document.getElementById("roomStatus").textContent =
-      room.status === "playing"
+      result.status === "playing"
         ? "Game is starting..."
-        : "Players ready: " + players.length;
+        : "Players ready: " + players.length +
+          "/" + result.max_players;
 
-    if(room.status === "playing"){
+    if(result.status === "playing"){
       stopRefresh();
       show("game");
       document.getElementById("gameStatus").textContent =
