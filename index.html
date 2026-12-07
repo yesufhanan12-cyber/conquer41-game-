@@ -452,8 +452,9 @@ async function startGame(){
     });
 
     stopRefresh();
-    show("game");
-    say("Game started!");
+show("game");
+startGameRefresh();
+say("Game started!");
 
   }catch(error){
     say("Start game error: " + error.message);
