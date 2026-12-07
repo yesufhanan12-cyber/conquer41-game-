@@ -1,389 +1,205 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONQUER 41</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#f5d477;font-family:Arial;text-align:center}
-header{padding:24px 10px;background:#17130b;border-bottom:2px solid #c9a33b}
-h1{font-size:30px;letter-spacing:3px;margin:5px}
-main{padding:18px 14px;max-width:520px;margin:auto}
-.panel{background:#171717;border:1px solid #a98229;border-radius:18px;padding:20px;margin:16px 0}
-input{width:100%;padding:14px;margin:7px 0;border-radius:9px;border:1px solid #a98229;background:#222;color:white;font-size:16px}
-button{width:100%;padding:15px;margin:7px 0;border:1px solid #f2d276;border-radius:12px;background:#b68b2d;color:#100d06;font-weight:bold;font-size:16px}
-.secondary{background:#252019;color:#f5d477}
-.hidden{display:none}
-.small{color:#bbb;font-size:13px}
-#message{color:#fff;min-height:24px}
-.player{padding:12px;margin:6px;background:#242016;border-radius:9px}
-.code{font-size:30px;letter-spacing:6px;color:#fff}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#30220a,#090909 65%);
+  color:#f5d77b;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header{
+  text-align:center;
+  padding:25px 12px 12px;
+}
+.logo{
+  font-size:32px;
+  font-weight:900;
+  color:#f7d66c;
+  text-shadow:0 0 15px #bd8b24;
+}
+.edition{
+  color:#c9a64e;
+  letter-spacing:4px;
+  font-size:11px;
+  margin-top:7px;
+}
+.panel{
+  width:92%;
+  max-width:450px;
+  margin:20px auto;
+  padding:22px;
+  border:1px solid #a77d27;
+  border-radius:18px;
+  background:linear-gradient(145deg,#201a0c,#100e09);
+  box-shadow:0 0 25px #000;
+}
+h2{text-align:center;color:#f5d77b}
+p{text-align:center;color:#d5c18c}
+button{
+  display:block;
+  width:100%;
+  padding:15px;
+  margin:12px 0;
+  border:1px solid #f4d16b;
+  border-radius:10px;
+  background:linear-gradient(135deg,#f8dc83,#a87819);
+  color:#171006;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+}
+button.secondary{
+  background:#19150c;
+  color:#f5d77b;
+}
+input,select{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:1px solid #98752e;
+  border-radius:9px;
+  background:#090909;
+  color:#fff;
+  font-size:16px;
+}
+.hidden{display:none!important}
+#message{
+  text-align:center;
+  color:#f4d77c;
+  min-height:25px;
+  margin:15px 0;
+  overflow-wrap:anywhere;
+}
+.player{
+  padding:13px;
+  margin:8px 0;
+  background:#29200e;
+  border:1px solid #806020;
+  border-radius:8px;
+  color:#fff0bd;
+}
+.room-code{
+  text-align:center;
+  font-size:27px;
+  letter-spacing:5px;
+  color:#ffe18a;
+  padding:15px;
+  border:1px dashed #c99a36;
+  border-radius:10px;
+}
+.small{
+  color:#a99463;
+  font-size:12px;
+  text-align:center;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>👑 CONQUER 41</h1>
-<div>GOLD PREMIUM EDITION</div>
+  <div class="logo">👑 CONQUER 41</div>
+  <div class="edition">GOLD PREMIUM EDITION</div>
 </header>
-<main>
 
-<section id="auth" class="panel">
-<h2>Welcome / እንኳን ደህና መጡ</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<input id="playerName" placeholder="Player Name / ስም">
-<button onclick="signUp()">CREATE ACCOUNT</button>
-<button class="secondary" onclick="signIn()">LOGIN</button>
-<p class="small">በኢሜይልህ መመዝገብ ትችላለህ።</p>
-</section>
+<div id="auth" class="panel">
+  <h2>Welcome</h2>
+  <p>Welcome to CONQUER 41</p>
+  <button onclick="telegramLogin()">TELEGRAM LOGIN</button>
+  <p class="small">Open this game through Telegram.</p>
+</div>
 
-<section id="home" class="panel hidden">
-<h2 id="welcome">CONQUER 41</h2>
-<button onclick="showQuickMatch()">⚡ QUICK MATCH</button>
-<button onclick="createRoom()">➕ CREATE PRIVATE ROOM</button>
-<input id="joinCode" maxlength="6" placeholder="Enter 6-character Room Code">
-<button class="secondary" onclick="joinRoom()">JOIN ROOM</button>
-<button class="secondary" onclick="signOut()">LOG OUT</button>
-</section>
+<div id="home" class="panel hidden">
+  <h2 id="welcome">CONQUER 41</h2>
+  <button onclick="showQuickMatch()">⚡ QUICK MATCH</button>
+  <button onclick="createRoom()">➕ CREATE PRIVATE ROOM</button>
+  <input id="joinCode" maxlength="6" placeholder="Enter 6-character Room Code">
+  <button class="secondary" onclick="joinRoom()">JOIN ROOM</button>
+  <button class="secondary" onclick="signOut()">LOG OUT</button>
+</div>
 
-<section id="lobby" class="panel hidden">
-<h2>PRIVATE ROOM</h2>
-<p>Your Room Code</p>
-<div class="code" id="roomCode">------</div>
-<p class="small">ይህን ኮድ ለጓደኞችህ ላክ።</p>
-<h3>Players</h3>
-<div id="players"></div>
-<p id="roomStatus">Waiting for players...</p>
-<button id="startButton" onclick="startGame()">START GAME</button>
-<button class="secondary" onclick="leaveRoom()">BACK</button>
-</section>
+<div id="lobby" class="panel hidden">
+  <h2>PRIVATE ROOM</h2>
+  <p>ROOM CODE</p>
+  <div id="roomCode" class="room-code"></div>
+  <h3>PLAYERS</h3>
+  <div id="players"></div>
+  <p id="roomStatus">Waiting for players...</p>
+  <button id="startButton" onclick="startGame()">START GAME</button>
+  <button class="secondary" onclick="leaveRoom()">LEAVE ROOM</button>
+</div>
 
-
-<section id="game" class="panel hidden">
+<div id="game" class="panel hidden">
   <h2>👑 CONQUER 41</h2>
+  <p id="gameStatus">Game started.</p>
+  <p class="small">The game interface will connect to the verified game actions next.</p>
+  <button class="secondary" onclick="leaveRoom()">LEAVE GAME</button>
+</div>
 
-  <div class="game-info">
-    <p>🎮 GAME IN PROGRESS</p>
-    <p id="gameTurn">Waiting for game...</p>
-    <p id="opponentInfo">Players: 0</p>
-  </div>
-
-  <div class="opponents" id="opponents"></div>
-
-  <div class="table-area">
-    <div class="deck-area">
-      <div class="card-pile" id="drawPile">
-        🂠
-        <small>DRAW</small>
-      </div>
-
-      <div class="card-pile" id="discardPile">
-        🂠
-        <small>DISCARD</small>
-      </div>
-    </div>
-  </div>
-
-  <h3>YOUR CARDS</h3>
-  <div id="myHand" class="my-hand"></div>
-
-  <p id="gameMessage">Your turn</p>
-
-  <button class="secondary" onclick="leaveRoom()">
-    BACK TO HOME
-  </button>
-</section>
-
-
-<p id="message"></p>
-</main>
+<div id="message"></div>
 
 <script>
-const SUPABASE_URL = "https://hqeumkpijdduwxunsmem.supabase.co";
-const SUPABASE_KEY = "sb_publishable_IHnlSzZdy4cQDD6hrtz6vw_1cQ0sp-o";
+const API =
+"https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null;
-let currentRoom=null;
-let refreshTimer=null;
+let currentUser = null;
+let currentRoom = null;
+let refreshTimer = null;
 
 function show(id){
-["auth","home","lobby","game"].forEach(x=>
-document.getElementById(x).classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-}
-function say(t){document.getElementById("message").textContent=t}
-function randomCode(){
-const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-let code="";
-for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-return code;
+  ["auth","home","lobby","game"].forEach(x=>{
+    document.getElementById(x).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
 }
 
-async function signUp(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const name=document.getElementById("playerName").value.trim();
-if(!email||password.length<6||!name){say("Email, name and password (at least 6 characters) are required.");return}
-say("Creating account...");
-const {error}=await db.auth.signUp({email,password,options:{data:{player_name:name}}});
-if(error){say(error.message);return}
-say("Account created. Check your email to confirm, then login.");
+function say(message){
+  document.getElementById("message").textContent = message || "";
 }
 
-async function signIn(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-if(!email||!password){say("Enter email and password.");return}
-say("Logging in...");
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){say(error.message);return}
-currentUser=data.user;
-await enterHome();
+function getTelegram(){
+  return window.Telegram?.WebApp;
 }
 
-async function enterHome(){
-const {data}=await db.auth.getUser();
-currentUser=data.user;
-if(!currentUser){show("auth");return}
-const name=currentUser.user_metadata?.player_name||currentUser.email;
-document.getElementById("welcome").textContent="Welcome, "+name;
-show("home");say("");
-}
-
-async function signOut(){
-await db.auth.signOut();
-currentUser=null;currentRoom=null;
-stopRefresh();show("auth");say("Logged out.");
-}
-async function showQuickMatch(){
-  const players = prompt("Choose players: 2, 3, 4 or 5");
-
-  if(!["2","3","4","5"].includes(players)){
-    say("Please choose 2, 3, 4 or 5 players.");
-    return;
-  }
-
-  const tg = window.Telegram?.WebApp;
-
-  if(!currentUser || !tg?.initData){
-    say("Please login through Telegram first.");
-    return;
-  }
-
-  say("Searching for players...");
-
-  try{
-    const response = await fetch(
-      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
-      {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({
-          initData: tg.initData,
-          action: "quick_match",
-          max_players: Number(players)
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if(!response.ok || !result.ok){
-      say(result.error || "Quick Match failed.");
-      return;
-    }
-
-    if(result.status === "waiting"){
-      say("Waiting for players: " + result.players_found + "/" + result.players_needed);
-      return;
-    }
-
-    if(result.status === "matched"){
-      currentRoom = result.room_code;
-      say("Match found! Opening room...");
-      await openRoom();
-      return;
-    }
-
-    say("Unexpected response.");
-
-  }catch(error){
-    say("Connection error: " + error.message);
-  }
-}
-
-async function createRoom(){
-  if(!currentUser){
-    say("Please login first.");
-    return;
-  }
-
-  const tg = window.Telegram?.WebApp;
+async function request(action, extra = {}){
+  const tg = getTelegram();
 
   if(!tg?.initData){
-    say("Telegram login data missing.");
-    return;
+    throw new Error("Please open the game through Telegram.");
   }
 
-  say("Creating room...");
+  const response = await fetch(API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      initData:tg.initData,
+      action,
+      ...extra
+    })
+  });
 
-  try{
-    const response = await fetch(
-      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
-      {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({
-          initData: tg.initData,
-          action: "create_room"
-        })
-      }
-    );
+  const result = await response.json();
 
-    const result = await response.json();
-
-    if(!response.ok || !result.ok){
-      say(result.error || "Could not create room");
-      return;
-    }
-
-    currentRoom = result.room_code;
-    await openRoom();
-
-  }catch(error){
-    say("Connection error: " + error.message);
+  if(!response.ok || !result.ok){
+    throw new Error(result.error || "Request failed.");
   }
-}
 
-async function openRoom(){
-show("lobby");
-document.getElementById("roomCode").textContent=currentRoom;
-await refreshRoom();
-stopRefresh();
-refreshTimer=setInterval(refreshRoom,3000);
-}
-
-function stopRefresh(){
-if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
-}
-
-
-async function refreshRoom(){
-  if(!currentRoom)return;
-
-  const tg=window.Telegram?.WebApp;
-  if(!tg?.initData)return;
-
-  try{
-    const response=await fetch(
-      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
-      {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          initData:tg.initData,
-          action:"get_room",
-          room_code:currentRoom
-        })
-      }
-    );
-
-    const result=await response.json();
-
-    if(!response.ok || !result.ok){
-      say(result.error||"Could not load room");
-      return;
-    }
-
-    const room=result.room;
-    const players=result.players||[];
-
-    document.getElementById("players").innerHTML=players
-      .map(p=>'<div class="player">'+escapeHTML(p.player_name)+'</div>')
-      .join("");
-
-    const isHost=result.is_host===true;
-
-    document.getElementById("startButton").style.display=
-      isHost?"block":"none";
-
-    document.getElementById("roomStatus").textContent=
-      room.status==="playing"?"Game is starting...":
-      (players.length<2?"Waiting for another player...":
-      "Players ready: "+players.length+"/5");
-
-    if(room.status==="playing"){
-      stopRefresh();
-      show("game");
-    }
-
-  }catch(error){
-    say("Connection error: "+error.message);
-  }
-}
-
-async function startGame(){
-  if(!currentRoom)return;
-
-  const tg=window.Telegram?.WebApp;
-  if(!tg?.initData)return;
-
-  say("Starting game...");
-
-  try{
-    const response=await fetch(
-      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
-      {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          initData:tg.initData,
-          action:"start_game",
-          room_code:currentRoom
-        })
-      }
-    );
-
-    const result=await response.json();
-
-    if(!response.ok || !result.ok){
-      say(result.error||"Could not start game");
-      return;
-    }
-
-    stopRefresh();
-    show("game");
-    say("Game started!");
-
-  }catch(error){
-    say("Connection error: "+error.message);
-  }
-}
-
-
-function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-}
-
-async function leaveRoom(){
-stopRefresh();currentRoom=null;show("home");say("");
+  return result;
 }
 
 async function telegramLogin(){
-  const authTitle = document.querySelector("#auth h2");
-  const tg = window.Telegram?.WebApp;
+  const tg = getTelegram();
 
-  if(authTitle){
-    authTitle.textContent = "CONQUER 41";
-  }
-
-  if(!tg || !tg.initData){
+  if(!tg?.initData){
     show("auth");
     say("Please open this game from Telegram.");
     return;
@@ -394,49 +210,214 @@ async function telegramLogin(){
 
   say("Verifying Telegram account...");
 
-  try {
-    const response = await fetch(
-      "https://hqeumkpijdduwxunsmem.supabase.co/functions/v1/telegram-game",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          initData: tg.initData,
-          action: "login"
-        })
-      }
-    );
+  try{
+    const result = await request("login");
 
-    const result = await response.json();
-
-    if(!response.ok || !result.ok){
-      show("auth");
-      say("Login error: " + (result.error || response.status));
-      return;
-    }
-
-    currentUser = {
-      id: String(result.user.id),
-      user_metadata: {
-        player_name: result.user.first_name
-      }
-    };
+    currentUser = result.user;
 
     document.getElementById("welcome").textContent =
-      "Welcome, " + result.user.first_name;
+      "Welcome, " + (result.user.first_name || "Player");
 
     show("home");
     say("");
 
-  } catch(error) {
+  }catch(error){
     show("auth");
-    say("Connection error: " + error.message);
+    say("Login error: " + error.message);
   }
+}
+
+async function showQuickMatch(){
+  const players = prompt("Choose players: 2, 3, 4 or 5");
+
+  if(!["2","3","4","5"].includes(players)){
+    say("Please choose 2, 3, 4 or 5 players.");
+    return;
+  }
+
+  if(!currentUser){
+    say("Please login first.");
+    return;
+  }
+
+  say("Searching for players...");
+
+  try{
+    const result = await request("quick_match",{
+      max_players:Number(players)
+    });
+
+    if(result.status === "waiting"){
+      say("Waiting for players: " +
+        result.players_found + "/" + result.players_needed);
+      return;
+    }
+
+    if(result.status === "matched"){
+      currentRoom = result.room_code;
+      say("Match found! Opening room...");
+      await openRoom();
+      return;
+    }
+
+    say("Unexpected response from server.");
+
+  }catch(error){
+    say("Quick Match error: " + error.message);
+  }
+}
+
+async function createRoom(){
+  if(!currentUser){
+    say("Please login first.");
+    return;
+  }
+
+  say("Creating private room...");
+
+  try{
+    const result = await request("create_room");
+
+    currentRoom = result.room_code;
+
+    await openRoom();
+
+  }catch(error){
+    say("Create room error: " + error.message);
+  }
+}
+
+async function joinRoom(){
+  if(!currentUser){
+    say("Please login first.");
+    return;
+  }
+
+  const code = document.getElementById("joinCode")
+    .value.trim().toUpperCase();
+
+  if(!/^[A-Z0-9]{6}$/.test(code)){
+    say("Enter a valid 6-character room code.");
+    return;
+  }
+
+  say("Joining room...");
+
+  try{
+    await request("join_room",{room_code:code});
+
+    currentRoom = code;
+    await openRoom();
+
+  }catch(error){
+    say("Join room error: " + error.message);
+  }
+}
+
+async function openRoom(){
+  show("lobby");
+
+  document.getElementById("roomCode").textContent =
+    currentRoom;
+
+  await refreshRoom();
+
+  stopRefresh();
+
+  refreshTimer = setInterval(refreshRoom,3000);
+}
+
+function stopRefresh(){
+  if(refreshTimer){
+    clearInterval(refreshTimer);
+    refreshTimer = null;
+  }
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+async function refreshRoom(){
+  if(!currentRoom) return;
+
+  try{
+    const result = await request("get_room",{
+      room_code:currentRoom
+    });
+
+    const room = result.room;
+    const players = result.players || [];
+
+    document.getElementById("players").innerHTML =
+      players.map(p =>
+        '<div class="player">' +
+        escapeHTML(p.player_name) +
+        '</div>'
+      ).join("");
+
+    document.getElementById("startButton").style.display =
+      result.is_host === true ? "block" : "none";
+
+    document.getElementById("roomStatus").textContent =
+      room.status === "playing"
+        ? "Game is starting..."
+        : "Players ready: " + players.length;
+
+    if(room.status === "playing"){
+      stopRefresh();
+      show("game");
+      document.getElementById("gameStatus").textContent =
+        "Room " + currentRoom + " is playing.";
+    }
+
+  }catch(error){
+    say("Room error: " + error.message);
+  }
+}
+
+async function startGame(){
+  if(!currentRoom) return;
+
+  say("Starting game...");
+
+  try{
+    await request("start_game",{
+      room_code:currentRoom
+    });
+
+    stopRefresh();
+    show("game");
+    say("Game started!");
+
+  }catch(error){
+    say("Start game error: " + error.message);
+  }
+}
+
+function leaveRoom(){
+  stopRefresh();
+  currentRoom = null;
+  show("home");
+  say("");
+}
+
+async function signOut(){
+  stopRefresh();
+  currentUser = null;
+  currentRoom = null;
+  show("auth");
+  say("Logged out.");
 }
 
 telegramLogin();
 </script>
+
 </body>
 </html>
