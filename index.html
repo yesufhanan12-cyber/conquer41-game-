@@ -450,6 +450,67 @@ async function signOut(){
 }
 
 telegramLogin();
+let gameRefreshTimer = null;
+
+async function refreshGame(){
+  if(!currentRoom) return;
+
+  try{
+    const game = await request("tick", {
+      room_code: currentRoom
+    });
+
+    document.getElementById("gameStatus").textContent =
+      game.status === "playing" ? "Game in progress" : game.status;
+
+    document.getElementById("drawCount").textContent =
+      game.draw_count ?? 0;
+
+    document.getElementById("myScore").textContent =
+      game.my_score ?? 0;
+
+    const top = game.discard_top;
+    document.getElementById("discardTop").textContent =
+      top ? top.rank + " " + top.suit : "No card";
+
+    document.getElementById("myHand").innerHTML =
+      (game.my_hand || []).map(card =>
+        '<div class="player">' +
+        escapeHTML(card.rank + " " + card.suit) +
+        '</div>'
+      ).join("");
+
+    document.getElementById("gamePlayers").innerHTML =
+      (game.players || []).map(p =>
+        '<div class="player">' +
+        escapeHTML(p.player_name) +
+        (p.eliminated ? " — ELIMINATED" : "") +
+        '</div>'
+      ).join("");
+
+    const myTurn = game.current_turn === currentUser.id;
+
+    document.getElementById("handMessage").textContent =
+      game.eliminated ? "You are eliminated." :
+      myTurn ? "It is your turn." : "Waiting for your turn.";
+
+    document.getElementById("turnTimer").textContent =
+      game.turn_deadline
+        ? "⏱ " + Math.max(0, Math.ceil(
+            (new Date(game.turn_deadline).getTime() - Date.now()) / 1000
+          )) + " seconds"
+        : "Waiting for card draw";
+
+  }catch(error){
+    say("Game error: " + error.message);
+  }
+}
+
+function startGameRefresh(){
+  if(gameRefreshTimer) clearInterval(gameRefreshTimer);
+  refreshGame();
+  gameRefreshTimer = setInterval(refreshGame, 2500);
+}
 </script>
 
 </body>
