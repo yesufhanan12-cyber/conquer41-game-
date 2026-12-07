@@ -230,7 +230,9 @@ async function createRoom(){
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
-          initData:tg.initData,
+  initData:tg.initData,
+  action:"login"
+})
           action:"create_room"
         })
       }
